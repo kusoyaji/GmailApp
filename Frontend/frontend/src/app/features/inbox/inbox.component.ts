@@ -7,362 +7,460 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule],
   template: `
     <div class="inbox-container">
-      <!-- Welcome Section -->
-      <div class="welcome-section">
-        <h1 class="welcome-title">
-          Welcome back, {{ authService.currentUser()?.firstName }}! 👋
-        </h1>
-        <p class="welcome-subtitle">
-          Your AI-powered email assistant is ready to help you stay organized.
-        </p>
-      </div>
-
-      <!-- Stats Cards -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon">📬</div>
-          <div class="stat-content">
-            <div class="stat-value">{{ totalEmails() }}</div>
-            <div class="stat-label">Total Emails</div>
-          </div>
+      <!-- Inbox Header -->
+      <div class="inbox-header">
+        <div class="header-left">
+          <h2 class="inbox-title">{{ currentView() }}</h2>
+          <span class="email-count">{{ getEmailCount() }} emails</span>
         </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">✉️</div>
-          <div class="stat-content">
-            <div class="stat-value">{{ unreadEmails() }}</div>
-            <div class="stat-label">Unread</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">✅</div>
-          <div class="stat-content">
-            <div class="stat-value">{{ pendingTasks() }}</div>
-            <div class="stat-label">Pending Tasks</div>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">💰</div>
-          <div class="stat-content">
-            <div class="stat-value">{{ upcomingBills() }}</div>
-            <div class="stat-label">Upcoming Bills</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Actions -->
-      <div class="section">
-        <h2 class="section-title">Quick Actions</h2>
-        <div class="quick-actions">
-          <button class="action-button primary">
-            <span class="action-icon">📝</span>
-            <span class="action-text">Compose Email</span>
+        <div class="header-actions">
+          <button class="action-btn" title="Refresh">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </button>
-          <button class="action-button">
-            <span class="action-icon">🔍</span>
-            <span class="action-text">Search Emails</span>
+          <button class="action-btn" title="Mark all as read">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </button>
-          <button class="action-button">
-            <span class="action-icon">📊</span>
-            <span class="action-text">View Reports</span>
-          </button>
-          <button class="action-button">
-            <span class="action-icon">🤖</span>
-            <span class="action-text">AI Insights</span>
+          <button class="action-btn" title="More options">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="1" fill="currentColor"/>
+              <circle cx="12" cy="5" r="1" fill="currentColor"/>
+              <circle cx="12" cy="19" r="1" fill="currentColor"/>
+            </svg>
           </button>
         </div>
       </div>
 
-      <!-- Recent Activity -->
-      <div class="section">
-        <h2 class="section-title">Recent Activity</h2>
-        <div class="activity-list">
-          @if (isLoading()) {
-            <div class="loading-state">
-              <div class="spinner"></div>
-              <p>Loading your emails...</p>
+      <!-- Smart Categories -->
+      <div class="category-tabs">
+        <button 
+          class="category-tab" 
+          [class.active]="currentView() === 'Smart Inbox'"
+          (click)="currentView.set('Smart Inbox')"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Smart Inbox</span>
+        </button>
+        <button 
+          class="category-tab" 
+          [class.active]="currentView() === 'Priority'"
+          (click)="currentView.set('Priority')"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Priority</span>
+          @if (priorityCount() > 0) {
+            <span class="tab-badge">{{ priorityCount() }}</span>
+          }
+        </button>
+        <button 
+          class="category-tab" 
+          [class.active]="currentView() === 'Personal'"
+          (click)="currentView.set('Personal')"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Personal</span>
+        </button>
+        <button 
+          class="category-tab" 
+          [class.active]="currentView() === 'Newsletters'"
+          (click)="currentView.set('Newsletters')"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Newsletters</span>
+        </button>
+      </div>
+
+      <!-- Email List -->
+      <div class="email-list">
+        @if (isLoading()) {
+          <!-- Loading State -->
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading your emails...</p>
+          </div>
+        } @else if (getFilteredEmails().length === 0) {
+          <!-- Empty State -->
+          <div class="empty-state">
+            <div class="empty-illustration">
+              <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="50" fill="#F8FAFC"/>
+                <path d="M40 50h40M40 60h30M40 70h35" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+                <path d="M30 35h60v50H30z" stroke="#94A3B8" stroke-width="2" fill="none"/>
+                <path d="M30 35l30 20 30-20" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
-          } @else if (recentEmails().length === 0) {
-            <div class="empty-state">
-              <div class="empty-icon">📭</div>
-              <h3>No emails yet</h3>
-              <p>Your AI assistant is waiting for emails from your Gmail account.</p>
-              <p class="empty-hint">
-                Make sure your n8n workflow is set up to sync emails with this system.
-              </p>
-            </div>
-          } @else {
-            @for (email of recentEmails(); track email.id) {
-              <div class="activity-item">
-                <div class="activity-icon">
-                  @if (email.isRead) {
-                    <span>✅</span>
-                  } @else {
-                    <span class="unread-dot">●</span>
-                  }
-                </div>
-                <div class="activity-content">
-                  <div class="activity-header">
-                    <span class="activity-sender">{{ email.sender }}</span>
-                    <span class="activity-time">{{ formatDate(email.receivedAt) }}</span>
+            <h3 class="empty-title">Your inbox is empty</h3>
+            <p class="empty-description">
+              @if (currentView() === 'Smart Inbox') {
+                Start by connecting your email account to see your messages here.
+              } @else if (currentView() === 'Priority') {
+                Priority emails from your important contacts will appear here.
+              } @else {
+                No {{ currentView().toLowerCase() }} emails at the moment.
+              }
+            </p>
+            <button class="empty-action-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Compose Email</span>
+            </button>
+          </div>
+        } @else {
+          <!-- Email Items -->
+          @for (email of getFilteredEmails(); track email.id) {
+            <div class="email-item" [class.unread]="!email.isRead" (click)="openEmail(email)">
+              <!-- Checkbox -->
+              <div class="email-checkbox">
+                <input type="checkbox" (click)="$event.stopPropagation()" />
+              </div>
+
+              <!-- Star -->
+              <button class="email-star" [class.starred]="email.isStarred" (click)="toggleStar(email, $event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="email.isStarred ? 'currentColor' : 'none'" stroke="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <!-- Email Content -->
+              <div class="email-content">
+                <div class="email-main">
+                  <div class="email-sender">{{ email.sender }}</div>
+                  <div class="email-subject-line">
+                    <span class="email-subject">{{ email.subject }}</span>
+                    <span class="email-preview">{{ getEmailPreview(email.body) }}</span>
                   </div>
-                  <div class="activity-subject">{{ email.subject }}</div>
-                  <div class="activity-snippet">{{ getSnippet(email.body) }}</div>
-                  @if (email.labels && email.labels.length > 0) {
-                    <div class="activity-labels">
-                      @for (label of email.labels; track label) {
-                        <span class="label">{{ label }}</span>
-                      }
-                    </div>
+                </div>
+                <div class="email-meta">
+                  @if (email.hasAttachment) {
+                    <svg class="attachment-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                   }
+                  <span class="email-time">{{ formatTime(email.receivedAt) }}</span>
                 </div>
               </div>
-            }
+
+              <!-- Hover Actions -->
+              <div class="email-actions">
+                <button class="action-icon-btn" title="Archive" (click)="archiveEmail(email, $event)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="action-icon-btn" title="Delete" (click)="deleteEmail(email, $event)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="action-icon-btn" title="Snooze" (click)="snoozeEmail(email, $event)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                    <path d="M12 6v6l4 2" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
           }
-        </div>
+        }
       </div>
 
-      <!-- System Info -->
-      <div class="info-banner">
-        <div class="info-icon">ℹ️</div>
-        <div class="info-content">
-          <strong>How it works:</strong> This system stores and analyzes emails sent from your n8n workflow. 
-          Make sure your workflow is configured to send email data to the webhook endpoint.
-        </div>
-      </div>
+      <!-- Floating Action Button -->
+      <button class="fab">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 5v14M5 12h14" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
   `,
   styles: [`
+    /* Container */
     .inbox-container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    /* Welcome Section */
-    .welcome-section {
-      margin-bottom: 32px;
-    }
-
-    .welcome-title {
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--color-text-primary);
-      margin: 0 0 8px 0;
-    }
-
-    .welcome-subtitle {
-      font-size: 16px;
-      color: var(--color-text-secondary);
-      margin: 0;
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-      margin-bottom: 32px;
-    }
-
-    .stat-card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
       background: white;
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      padding: 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      transition: all 0.2s;
-    }
-
-    .stat-card:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-
-    .stat-icon {
-      font-size: 36px;
-      width: 56px;
-      height: 56px;
-      background: var(--color-bg-secondary);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stat-content {
-      flex: 1;
-    }
-
-    .stat-value {
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--color-text-primary);
-      line-height: 1;
-      margin-bottom: 4px;
-    }
-
-    .stat-label {
-      font-size: 14px;
-      color: var(--color-text-secondary);
-    }
-
-    /* Section */
-    .section {
-      margin-bottom: 32px;
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--color-text-primary);
-      margin: 0 0 16px 0;
-    }
-
-    /* Quick Actions */
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-    }
-
-    .action-button {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 20px;
-      background: white;
-      border: 1px solid var(--color-border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--color-text-primary);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .action-button:hover {
-      border-color: var(--color-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
 
-    .action-button.primary {
-      background: var(--color-primary);
-      color: white;
-      border-color: var(--color-primary);
-    }
-
-    .action-button.primary:hover {
-      background: #0052cc;
-    }
-
-    .action-icon {
-      font-size: 20px;
-    }
-
-    /* Activity List */
-    .activity-list {
-      background: white;
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .activity-item {
+    /* Header */
+    .inbox-header {
       display: flex;
-      gap: 16px;
-      padding: 20px;
-      border-bottom: 1px solid var(--color-border);
-      cursor: pointer;
-      transition: background 0.2s;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-lg) var(--spacing-xl);
+      border-bottom: 1px solid var(--color-border-light);
+      background: white;
     }
 
-    .activity-item:last-child {
-      border-bottom: none;
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: var(--spacing-md);
     }
 
-    .activity-item:hover {
-      background: var(--color-bg-secondary);
+    .inbox-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      margin: 0;
     }
 
-    .activity-icon {
-      width: 24px;
-      height: 24px;
+    .email-count {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-tertiary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--spacing-xs);
+    }
+
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
+      color: var(--color-text-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-all);
+    }
+
+    .action-btn:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-primary);
+    }
+
+    /* Category Tabs */
+    .category-tabs {
+      display: flex;
+      gap: var(--spacing-xs);
+      padding: var(--spacing-md) var(--spacing-xl);
+      border-bottom: 1px solid var(--color-border-light);
+      background: white;
+      overflow-x: auto;
+    }
+
+    .category-tab {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm) var(--spacing-md);
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: var(--transition-all);
+      white-space: nowrap;
+    }
+
+    .category-tab:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+
+    .category-tab.active {
+      background: var(--gradient-card);
+      color: var(--color-primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .category-tab svg {
       flex-shrink: 0;
     }
 
-    .unread-dot {
-      color: var(--color-primary);
-      font-size: 12px;
+    .tab-badge {
+      background: var(--color-primary);
+      color: white;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      padding: 2px var(--spacing-sm);
+      border-radius: var(--radius-full);
+      min-width: 20px;
+      text-align: center;
     }
 
-    .activity-content {
+    /* Email List */
+    .email-list {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--color-bg-secondary);
+    }
+
+    /* Email Item */
+    .email-item {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md) var(--spacing-xl);
+      background: white;
+      border-bottom: 1px solid var(--color-border-light);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      position: relative;
+    }
+
+    .email-item:hover {
+      background: var(--color-bg-hover);
+    }
+
+    .email-item.unread {
+      background: #F8F9FF;
+    }
+
+    .email-item.unread .email-sender,
+    .email-item.unread .email-subject {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .email-checkbox {
+      flex-shrink: 0;
+    }
+
+    .email-checkbox input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--color-border-dark);
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+    }
+
+    .email-star {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .email-star:hover {
+      color: var(--color-warning);
+    }
+
+    .email-star.starred {
+      color: var(--color-warning);
+    }
+
+    .email-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-lg);
+      min-width: 0;
+    }
+
+    .email-main {
       flex: 1;
       min-width: 0;
     }
 
-    .activity-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-
-    .activity-sender {
-      font-size: 14px;
-      font-weight: 600;
+    .email-sender {
+      font-size: var(--font-size-sm);
       color: var(--color-text-primary);
+      margin-bottom: 2px;
+      font-weight: var(--font-weight-medium);
     }
 
-    .activity-time {
-      font-size: 12px;
+    .email-subject-line {
+      display: flex;
+      gap: var(--spacing-sm);
+      font-size: var(--font-size-sm);
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .email-subject {
+      color: var(--color-text-primary);
+      flex-shrink: 0;
+    }
+
+    .email-preview {
+      color: var(--color-text-tertiary);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .email-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      flex-shrink: 0;
+    }
+
+    .attachment-icon {
       color: var(--color-text-tertiary);
     }
 
-    .activity-subject {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--color-text-primary);
-      margin-bottom: 4px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .email-time {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-tertiary);
       white-space: nowrap;
     }
 
-    .activity-snippet {
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      line-height: 1.5;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .email-actions {
+      display: none;
+      gap: var(--spacing-xs);
+      flex-shrink: 0;
     }
 
-    .activity-labels {
+    .email-item:hover .email-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
     }
 
-    .label {
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 10px;
-      background: var(--color-bg-secondary);
+    .email-item:hover .email-meta {
+      display: none;
+    }
+
+    .action-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: white;
+      border: 1px solid var(--color-border);
       color: var(--color-text-secondary);
-      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-all);
+    }
+
+    .action-icon-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
     }
 
     /* Loading State */
     .loading-state {
-      padding: 60px 20px;
+      padding: var(--spacing-4xl) var(--spacing-xl);
       text-align: center;
       color: var(--color-text-secondary);
     }
@@ -374,7 +472,7 @@ import { AuthService } from '../../core/services/auth.service';
       border-top-color: var(--color-primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 0 auto 16px;
+      margin: 0 auto var(--spacing-lg);
     }
 
     @keyframes spin {
@@ -383,74 +481,114 @@ import { AuthService } from '../../core/services/auth.service';
 
     /* Empty State */
     .empty-state {
-      padding: 60px 20px;
+      padding: var(--spacing-4xl) var(--spacing-xl);
       text-align: center;
+      max-width: 400px;
+      margin: 0 auto;
     }
 
-    .empty-icon {
-      font-size: 64px;
-      margin-bottom: 16px;
+    .empty-illustration {
+      margin-bottom: var(--spacing-xl);
+      animation: float 3s ease-in-out infinite;
     }
 
-    .empty-state h3 {
-      font-size: 20px;
-      font-weight: 600;
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .empty-title {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
       color: var(--color-text-primary);
-      margin: 0 0 8px 0;
+      margin: 0 0 var(--spacing-sm) 0;
     }
 
-    .empty-state p {
-      font-size: 14px;
+    .empty-description {
+      font-size: var(--font-size-base);
       color: var(--color-text-secondary);
-      margin: 0 0 8px 0;
+      line-height: var(--line-height-relaxed);
+      margin: 0 0 var(--spacing-xl) 0;
     }
 
-    .empty-hint {
-      font-size: 13px;
-      color: var(--color-text-tertiary);
-      font-style: italic;
+    .empty-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-md) var(--spacing-xl);
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: var(--transition-all);
+      box-shadow: var(--shadow-md);
     }
 
-    /* Info Banner */
-    .info-banner {
+    .empty-action-btn:hover {
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: var(--spacing-xl);
+      bottom: var(--spacing-xl);
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-primary);
+      border: none;
+      color: white;
       display: flex;
-      gap: 16px;
-      padding: 16px 20px;
-      background: #e3f2fd;
-      border: 1px solid #90caf9;
-      border-radius: 8px;
-      margin-top: 32px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition-all);
+      z-index: 100;
     }
 
-    .info-icon {
-      font-size: 20px;
-      flex-shrink: 0;
+    .fab:hover {
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+      transform: scale(1.05);
     }
 
-    .info-content {
-      font-size: 14px;
-      color: #1565c0;
-      line-height: 1.5;
-    }
-
-    /* Mobile Responsive */
+    /* Responsive */
     @media (max-width: 768px) {
-      .welcome-title {
-        font-size: 24px;
+      .inbox-header {
+        padding: var(--spacing-md) var(--spacing-lg);
       }
 
-      .stats-grid {
-        grid-template-columns: 1fr;
+      .inbox-title {
+        font-size: var(--font-size-lg);
       }
 
-      .quick-actions {
-        grid-template-columns: 1fr;
+      .email-count {
+        display: none;
       }
 
-      .activity-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
+      .category-tabs {
+        padding: var(--spacing-sm) var(--spacing-lg);
+      }
+
+      .email-item {
+        padding: var(--spacing-md) var(--spacing-lg);
+      }
+
+      .email-checkbox {
+        display: none;
+      }
+
+      .email-item:hover .email-actions {
+        display: none;
+      }
+
+      .email-item:hover .email-meta {
+        display: flex;
       }
     }
   `]
@@ -459,33 +597,74 @@ export class InboxComponent implements OnInit {
   readonly authService = inject(AuthService);
 
   readonly isLoading = signal(false);
-  readonly totalEmails = signal(0);
-  readonly unreadEmails = signal(0);
-  readonly pendingTasks = signal(0);
-  readonly upcomingBills = signal(0);
-  readonly recentEmails = signal<any[]>([]);
+  readonly currentView = signal('Smart Inbox');
+  readonly priorityCount = signal(5);
+
+  // Mock email data
+  readonly mockEmails = signal([
+    {
+      id: '1',
+      sender: 'Sarah Johnson',
+      subject: 'Q4 Report Review',
+      body: 'Hi team, I've attached the Q4 report for your review. Please let me know your thoughts by EOD.',
+      receivedAt: new Date(Date.now() - 3600000).toISOString(),
+      isRead: false,
+      isStarred: true,
+      hasAttachment: true,
+      category: 'Priority'
+    },
+    {
+      id: '2',
+      sender: 'GitHub',
+      subject: 'New pull request opened',
+      body: 'john-doe opened a pull request in your repository feature/auth-system',
+      receivedAt: new Date(Date.now() - 7200000).toISOString(),
+      isRead: false,
+      isStarred: false,
+      hasAttachment: false,
+      category: 'Personal'
+    },
+    {
+      id: '3',
+      sender: 'Marketing Weekly',
+      subject: 'Top 10 Marketing Trends for 2024',
+      body: 'Discover the latest marketing trends that will shape 2024...',
+      receivedAt: new Date(Date.now() - 86400000).toISOString(),
+      isRead: true,
+      isStarred: false,
+      hasAttachment: false,
+      category: 'Newsletters'
+    }
+  ]);
 
   ngOnInit(): void {
-    this.loadDashboardData();
+    this.loadEmails();
   }
 
-  private loadDashboardData(): void {
-    // TODO: Replace with actual API calls when implementing email/task services
-    // For now, show empty state
+  private loadEmails(): void {
     this.isLoading.set(true);
-    
     setTimeout(() => {
-      // Simulate API response
-      this.totalEmails.set(0);
-      this.unreadEmails.set(0);
-      this.pendingTasks.set(0);
-      this.upcomingBills.set(0);
-      this.recentEmails.set([]);
       this.isLoading.set(false);
-    }, 500);
+    }, 800);
   }
 
-  formatDate(dateString: string): string {
+  getEmailCount(): number {
+    return this.getFilteredEmails().length;
+  }
+
+  getFilteredEmails(): any[] {
+    const view = this.currentView();
+    const emails = this.mockEmails();
+    
+    if (view === 'Smart Inbox') return emails;
+    return emails.filter(email => email.category === view);
+  }
+
+  getEmailPreview(body: string): string {
+    return body.substring(0, 100);
+  }
+
+  formatTime(dateString: string): string {
     const date = new Date(dateString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
@@ -494,16 +673,35 @@ export class InboxComponent implements OnInit {
     const diffDays = Math.floor(diffMs / 86400000);
 
     if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffMins < 60) return `${diffMins}m`;
+    if (diffHours < 24) return `${diffHours}h`;
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays}d`;
     
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
-  getSnippet(body: string): string {
-    if (!body) return '';
-    const plainText = body.replace(/<[^>]*>/g, '');
-    return plainText.length > 120 ? plainText.substring(0, 120) + '...' : plainText;
+  openEmail(email: any): void {
+    console.log('Opening email:', email);
+  }
+
+  toggleStar(email: any, event: Event): void {
+    event.stopPropagation();
+    email.isStarred = !email.isStarred;
+  }
+
+  archiveEmail(email: any, event: Event): void {
+    event.stopPropagation();
+    console.log('Archive email:', email);
+  }
+
+  deleteEmail(email: any, event: Event): void {
+    event.stopPropagation();
+    console.log('Delete email:', email);
+  }
+
+  snoozeEmail(email: any, event: Event): void {
+    event.stopPropagation();
+    console.log('Snooze email:', email);
   }
 }
