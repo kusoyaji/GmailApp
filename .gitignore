@@ -1,0 +1,29 @@
+/AppIdea
+/logs
+
+# Environment variables
+.env
+.env.local
+
+# Backend
+Backend/target/
+Backend/.mvn/
+Backend/mvnw
+Backend/mvnw.cmd
+Backend/HELP.md
+*.log
+
+# Frontend
+Frontend/frontend/node_modules/
+Frontend/frontend/dist/
+Frontend/frontend/.angular/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

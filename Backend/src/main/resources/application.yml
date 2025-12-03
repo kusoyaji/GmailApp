@@ -1,0 +1,194 @@
+spring:
+  application:
+    name: gmail-inbox-manager
+    
+  # Database Configuration
+  datasource:
+    url: jdbc:mysql://localhost:3306/gmail_inbox_manager?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    
+    # HikariCP Configuration
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 60000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+      keepalive-time: 240000
+      auto-commit: false
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+        useLocalSessionState: true
+        rewriteBatchedStatements: true
+        cacheResultSetMetadata: true
+        cacheServerConfiguration: true
+        elideSetAutoCommits: true
+        maintainTimeStats: false
+
+  # JPA/Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+        generate_statistics: false
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        # Tell Hibernate where to scan for entities
+        packagesToScan: entities
+    open-in-view: true
+
+  # Security Configuration
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+              - https://www.googleapis.com/auth/gmail.readonly
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            authorization-grant-type: authorization_code
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+  # File Upload Configuration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2MB
+
+  # Static Resources
+  web:
+    resources:
+      static-locations: file:uploads/,classpath:/static/
+
+# Server Configuration
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+  compression:
+    enabled: true
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration-ms: 86400000  # 24 hours
+  refresh-expiration-ms: 604800000  # 7 days
+
+# Frontend Configuration
+frontend:
+  url: http://localhost:4200
+
+# n8n Webhook Configuration
+n8n:
+  webhook:
+    enabled: ${N8N_WEBHOOK_ENABLED:true}
+    secret: ${N8N_WEBHOOK_SECRET:change-this-in-production}
+    base-url: ${N8N_BASE_URL:http://localhost:5678}
+    timeout: 30000  # 30 seconds
+
+  # File Storage
+  file:
+    upload-dir: ${FILE_UPLOAD_DIR:uploads}
+    max-size: 10485760  # 10MB in bytes
+
+  # Email Notification (Optional - for sending notifications)
+  notification:
+    email:
+      enabled: true
+      from: noreply@gmailinboxmanager.com
+      smtp:
+        host: smtp.gmail.com
+        port: 587
+        username: ${SMTP_USERNAME:}
+        password: ${SMTP_PASSWORD:}
+        auth: true
+        starttls:
+          enable: true
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+  health:
+    db:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  zipkin:
+    tracing:
+      endpoint: ""
+  tracing:
+    sampling:
+      probability: 0.0
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    org.storageservice.backend: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+  file:
+    name: logs/application.log
+
+# Async Configuration
+spring.task:
+  execution:
+    pool:
+      core-size: 5
+      max-size: 10
+      queue-capacity: 100
+    thread-name-prefix: async-task-
+
+# Cache Configuration
+spring.cache:
+  type: simple
+  cache-names: users,emails,tasks,bills,calendar-events
+
+# API Documentation (SpringDoc OpenAPI)
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+  show-actuator: true

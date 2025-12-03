@@ -1,0 +1,28 @@
+# Development Environment
+spring:
+  config:
+    activate:
+      on-profile: dev
+      
+  datasource:
+    url: jdbc:mysql://localhost:3306/gmail_inbox_manager_dev?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+frontend:
+  url: http://localhost:4200
+
+logging:
+  level:
+    root: INFO
+    org.storageservice.backend: DEBUG
+    org.springframework.security: DEBUG
