@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Inbox Manager - AI-Powered Email Organization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        p, li {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .feature-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .contact {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 Gmail Inbox Manager</h1>
+            <p class="tagline">AI-Powered Email Organization & Management</p>
+        </header>
+
+        <div class="content">
+            <h2>What is Gmail Inbox Manager?</h2>
+            <p>Gmail Inbox Manager is an intelligent email management application that automatically categorizes and organizes your Gmail inbox using artificial intelligence. Say goodbye to email overload and hello to productivity!</p>
+
+            <h2>✨ Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🤖 AI-Powered Categorization</h3>
+                    <p>Automatically sorts emails into Tasks, Bills, Events, and more using OpenAI GPT-4</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Smart Dashboard</h3>
+                    <p>Beautiful, intuitive interface to view and manage all your categorized emails</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔔 Real-Time Updates</h3>
+                    <p>Get notified instantly when important emails arrive with automated processing</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔒 Secure & Private</h3>
+                    <p>Your data is encrypted and never shared with third parties</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📅 Calendar Integration</h3>
+                    <p>Automatically extract and organize events from your emails</p>
+                </div>
+                <div class="feature-card">
+                    <h3>💰 Bill Tracking</h3>
+                    <p>Never miss a payment with automatic bill detection and reminders</p>
+                </div>
+            </div>
+
+            <h2>How It Works</h2>
+            <ul>
+                <li><strong>Connect:</strong> Sign in securely with your Google account using OAuth 2.0</li>
+                <li><strong>Analyze:</strong> Our AI reads your emails (read-only, we never modify or delete anything)</li>
+                <li><strong>Categorize:</strong> Emails are automatically sorted into Tasks, Bills, Events, and General</li>
+                <li><strong>Organize:</strong> View your categorized emails in a clean, organized dashboard</li>
+                <li><strong>Act:</strong> Quickly respond to tasks, pay bills on time, and never miss important events</li>
+            </ul>
+
+            <h2>How We Use Your Gmail Data</h2>
+            <p>We request <strong>read-only access</strong> to your Gmail to provide these services:</p>
+            <ul>
+                <li><strong>Read email messages:</strong> To analyze content and categorize emails</li>
+                <li><strong>Extract metadata:</strong> Sender, subject, date, and body text for processing</li>
+                <li><strong>Detect attachments:</strong> Identify bills, receipts, and important documents</li>
+                <li><strong>AI analysis:</strong> Use OpenAI to intelligently categorize and summarize emails</li>
+            </ul>
+            <p><strong>We do NOT:</strong></p>
+            <ul>
+                <li>❌ Send emails on your behalf</li>
+                <li>❌ Delete or modify your emails</li>
+                <li>❌ Share your data with third parties (except OpenAI for processing)</li>
+                <li>❌ Sell your data</li>
+            </ul>
+
+            <h2>Technology Stack</h2>
+            <ul>
+                <li><strong>Frontend:</strong> Angular 20 with Server-Side Rendering</li>
+                <li><strong>Backend:</strong> Spring Boot 4.0 with OAuth2</li>
+                <li><strong>Database:</strong> MySQL with secure encryption</li>
+                <li><strong>AI:</strong> OpenAI GPT-4 for email analysis</li>
+                <li><strong>Automation:</strong> n8n workflow automation</li>
+            </ul>
+
+            <div class="contact">
+                <h2>📞 Contact & Support</h2>
+                <p><strong>Developer:</strong> Mehdi Bou</p>
+                <p><strong>Email:</strong> <a href="mailto:meehdi99@gmail.com">meehdi99@gmail.com</a></p>
+                <p><strong>GitHub:</strong> <a href="https://github.com/kusoyaji/GmailApp" target="_blank">https://github.com/kusoyaji/GmailApp</a></p>
+                <p><strong>Privacy Policy:</strong> <a href="privacy-policy.html">View Privacy Policy</a></p>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Gmail Inbox Manager. All rights reserved.</p>
+            <p>Made with ❤️ by Mehdi Bou</p>
+        </footer>
+    </div>
+</body>
+</html>
